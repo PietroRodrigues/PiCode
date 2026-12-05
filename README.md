@@ -1,6 +1,8 @@
 # PiCode
 
-**Status: em desenvolvimento.** O projeto já tem um núcleo funcional e testado, mas ainda evolui por itens priorizados: recursos, contratos e configurações podem mudar. A distinção entre o que existe hoje e o que está previsto está explícita neste documento e no [backlog versionado](docs/BACKLOG.md).
+[![CI](https://github.com/PietroRodrigues/PiCode/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/PietroRodrigues/PiCode/actions/workflows/ci.yml) [![Latest Release](https://img.shields.io/github/v/release/PietroRodrigues/PiCode?color=3FB950)](https://github.com/PietroRodrigues/PiCode/releases/latest)
+
+**Status: em desenvolvimento ativo.** O núcleo de execução, a comunicação entre TUI e backend, as ferramentas locais, a persistência de sessões e a pipeline de validação estão implementados. Recursos e contratos ainda podem evoluir; este README e o [contrato NDJSON v1](docs/protocol-v1.md) descrevem o comportamento documentado no repositório.
 
 O PiCode é um *harness* — ambiente de execução controlado — para um assistente de IA no terminal. Ele separa a interface do agente:
 
@@ -9,6 +11,12 @@ O PiCode é um *harness* — ambiente de execução controlado — para um assis
 - os dois conversam apenas por **[NDJSON v1](docs/protocol-v1.md)**, um JSON por linha.
 
 Hoje o único provider implementado é o **Ollama local**. A arquitetura foi preparada para receber outros providers, inclusive remotos com chave de API, mas isso ainda é evolução planejada — não é comportamento atual. Não há telemetria externa: diagnósticos e eventos ficam em arquivos locais em `artifacts/debug/`.
+
+## Demonstração
+
+<!-- MÍDIA: inserir GIF de 30–60 segundos em docs/media/picode-demo.gif, mostrando uma pergunta, a resposta em streaming e uma ferramenta sendo executada dentro do workspace. -->
+
+<!-- Alternativa: inserir aqui um link para vídeo curto hospedado no GitHub ou YouTube, caso o GIF prejudique a legibilidade do terminal. -->
 
 ## Visão geral
 
@@ -41,6 +49,14 @@ Pi.Tui ──NDJSON──> PiCode ──> Pi.Infrastructure ──> Pi.Core ─�
 
 A fronteira entre TUI e backend é o protocolo. Para mudar mensagens, é preciso atualizar `Pi.Contracts`, o cliente em `Pi.Tui` e a documentação em `docs/protocol-v1.md` juntos.
 
+### Decisões técnicas e trade-offs
+
+- **C#/.NET no backend:** concentra orquestração, ferramentas, persistência e integração local em um runtime tipado e testável.
+- **TypeScript + Bun na TUI:** mantém a interface de terminal independente do ciclo de vida e das regras internas do agente.
+- **NDJSON v1 como contrato:** permite streaming de eventos e comandos por mensagens delimitadas por linha, sem compartilhar estruturas internas entre as duas aplicações. O custo é manter contrato, cliente e documentação sincronizados.
+- **Ollama local como provider atual:** permite executar modelos no próprio computador e manter as interações locais. Outros providers são uma possibilidade arquitetural, não uma funcionalidade implementada.
+- **Workspace sandbox e aprovação:** restringem o escopo das ferramentas e exigem confirmação para operações sensíveis. A segurança depende também da configuração do workspace e das permissões concedidas pelo usuário.
+
 ## Modos de execução
 
 | Modo | Comando | Uso |
@@ -59,9 +75,8 @@ A fronteira entre TUI e backend é o protocolo. Para mudar mensagens, é preciso
 
 ## Como o projeto está sendo construído
 
-O desenvolvimento é incremental e conduzido por requisitos priorizados:
+O desenvolvimento é incremental e orientado por requisitos e critérios de aceite:
 
-- o trabalho é organizado em épicos e itens priorizados com critérios de aceite no [`docs/BACKLOG.md`](docs/BACKLOG.md);
 - cada entrega é pequena, implementada com testes e validada antes de ser integrada;
 - números, textos e nomes compartilhados ficam em `Pi.Contracts/Constants`, para evitar valores duplicados;
 - **guardrails** impedem deriva da arquitetura: `tests/Pi.Bridge.Tests/StructureTests.cs` no backend e `src/Pi.Tui/scripts/check-architecture.ts` na TUI;
@@ -75,7 +90,6 @@ Fluxo recomendado para quem entra no projeto: escolher um item do backlog → en
 Pi-Harness/
 ├── .github/workflows/ci.yml     build, testes e guardrails
 ├── .vscode/                     configurações de debug e tasks
-├── docs/BACKLOG.md              backlog versionado, prioridades e critérios de aceite
 ├── docs/protocol-v1.md          contrato NDJSON entre TUI e backend
 ├── src/
 │   ├── Pi.Contracts/            envelope, comandos, eventos, snapshot, metadados e constantes
@@ -104,6 +118,12 @@ Pi-Harness/
 ```
 
 `.pi-harness/` (snapshots/transcripts), `artifacts/` (binários e logs), `node_modules/` e `BACKLOG.md` na raiz (rascunho local) são ignorados pelo Git. O backlog publicado fica em `docs/BACKLOG.md`.
+
+## Releases e executável
+
+A versão portátil mais recente para Windows está disponível na [página de releases](https://github.com/PietroRodrigues/PiCode/releases/latest). O pacote contém o backend e os arquivos necessários para iniciar a aplicação; o Ollama e o modelo de linguagem continuam sendo dependências externas.
+
+<!-- MÍDIA/ARTEFATO: se for adicionar uma captura do pacote ou do aplicativo em execução, posicioná-la aqui em docs/media/picode-release.png. O executável distribuível deve continuar sendo publicado como asset de uma GitHub Release, não como arquivo solto no README. -->
 
 ## Requisitos
 
@@ -245,6 +265,18 @@ Use `-SkipTests` ou `-SkipBuild` para pular etapas específicas. Para gerar apen
 ```powershell
 pwsh scripts/package-release.ps1 -Version 0.3.1 -SkipInstaller -Zip
 ```
+
+## Testes e qualidade
+
+A GitHub Actions executa a validação em Windows a cada push, pull request e execução manual. O workflow cobre:
+
+- restore, build e testes da solução .NET;
+- testes e verificações estruturais da TUI;
+- análise de tipos e build da TUI;
+- smoke test do serviço local sem iniciar o Ollama;
+- geração e validação do pacote portátil.
+
+O status atual pode ser acompanhado pelo badge no início deste documento. A existência de uma etapa no workflow não substitui a leitura dos testes para entender exatamente os cenários cobertos.
 
 ## Verificação
 
