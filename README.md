@@ -1,6 +1,6 @@
 # PiCode
 
-[![CI](https://github.com/PietroRodrigues/PiCode/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/PietroRodrigues/PiCode/actions/workflows/ci.yml) [![Latest Release](https://img.shields.io/github/v/release/PietroRodrigues/PiCode?color=3FB950)](https://github.com/PietroRodrigues/PiCode/releases/latest)
+[![CI](https://github.com/PietroRodrigues/PiCode/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/PietroRodrigues/PiCode/actions/workflows/ci.yml) [![Latest Release](https://img.shields.io/github/v/release/PietroRodrigues/PiCode?color=3FB950&label=Última%20versão)](https://github.com/PietroRodrigues/PiCode/releases/latest)
 
 **Status: em desenvolvimento ativo.** O núcleo de execução, a comunicação entre TUI e backend, as ferramentas locais, a persistência de sessões e a pipeline de validação estão implementados. Recursos e contratos ainda podem evoluir; este README e o [contrato NDJSON v1](docs/protocol-v1.md) descrevem o comportamento documentado no repositório.
 
@@ -177,7 +177,7 @@ dotnet run --project src/PiCode.csproj
 - O backend reaproveita um Ollama já aberto e só inicia `ollama serve` quando não há instância respondendo (`OLLAMA_AUTO_START=1`).
 - Eventos de um mesmo `correlationId` chegam em ordem; turnos diferentes podem intercalar, mas o agente executa um por vez.
 
-## Debug no VS Code
+## Depuração no VS Code
 
 As configurações em `.vscode/launch.json` abrem a sessão em uma **janela de terminal externa** (`"console": "externalTerminal"`), deixando o terminal integrado do VS Code livre:
 
