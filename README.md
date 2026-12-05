@@ -119,7 +119,7 @@ Pi-Harness/
 
 `.pi-harness/` (snapshots/transcripts), `artifacts/` (binários e logs), `node_modules/` e `BACKLOG.md` na raiz (rascunho local) são ignorados pelo Git. O backlog não está publicado no estado atual do repositório; o contrato técnico ativo está documentado em `docs/protocol-v1.md`.
 
-## Releases e executável
+## Versões publicadas e executável
 
 A versão portátil mais recente para Windows está disponível na [página de releases](https://github.com/PietroRodrigues/PiCode/releases/latest). O pacote contém o backend e os arquivos necessários para iniciar a aplicação; o Ollama e o modelo de linguagem continuam sendo dependências externas.
 
