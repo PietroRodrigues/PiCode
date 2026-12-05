@@ -20,7 +20,7 @@ Depois de enviar os arquivos para docs/media/, remova somente os delimitadores H
 -->
 <!--
 <p align="center">
-  <img src="docs/media/picode-demo.gif" alt="Demonstração do PiCode" width="78%">
+  <img src="docs/media/picode-demo.gif" alt="Demonstração do PiCode" width="680">
 </p>
 -->
 
@@ -137,7 +137,7 @@ Depois de enviar os arquivos para docs/media/, remova somente os delimitadores H
 -->
 <!--
 <p align="center">
-  <img src="docs/media/picode-release.png" alt="Captura da versão publicada do PiCode" width="78%">
+  <img src="docs/media/picode-release.png" alt="Captura da versão publicada do PiCode" width="680">
 </p>
 -->
 
