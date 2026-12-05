@@ -117,7 +117,7 @@ Pi-Harness/
 └── README.md
 ```
 
-`.pi-harness/` (snapshots/transcripts), `artifacts/` (binários e logs), `node_modules/` e `BACKLOG.md` na raiz (rascunho local) são ignorados pelo Git. O backlog publicado fica em `docs/BACKLOG.md`.
+`.pi-harness/` (snapshots/transcripts), `artifacts/` (binários e logs), `node_modules/` e `BACKLOG.md` na raiz (rascunho local) são ignorados pelo Git. O backlog não está publicado no estado atual do repositório; o contrato técnico ativo está documentado em `docs/protocol-v1.md`.
 
 ## Releases e executável
 
