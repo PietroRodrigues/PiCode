@@ -15,6 +15,7 @@ Hoje o único provider implementado é o **Ollama local**. A arquitetura foi pre
 ## Demonstração
 
 <!-- MÍDIA: inserir GIF de 30–60 segundos em docs/media/picode-demo.gif, mostrando uma pergunta, a resposta em streaming e uma ferramenta sendo executada dentro do workspace. -->
+<!-- ![Demonstração do PiCode](docs/media/picode-demo.gif) -->
 
 <!-- Alternativa: inserir aqui um link para vídeo curto hospedado no GitHub ou YouTube, caso o GIF prejudique a legibilidade do terminal. -->
 
@@ -124,6 +125,7 @@ Pi-Harness/
 A versão portátil mais recente para Windows está disponível na [página de releases](https://github.com/PietroRodrigues/PiCode/releases/latest). O pacote contém o backend e os arquivos necessários para iniciar a aplicação; o Ollama e o modelo de linguagem continuam sendo dependências externas.
 
 <!-- MÍDIA/ARTEFATO: se for adicionar uma captura do pacote ou do aplicativo em execução, posicioná-la aqui em docs/media/picode-release.png. O executável distribuível deve continuar sendo publicado como asset de uma GitHub Release, não como arquivo solto no README. -->
+<!-- ![Captura da versão publicada do PiCode](docs/media/picode-release.png) -->
 
 ## Requisitos
 
