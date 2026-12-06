@@ -1,6 +1,6 @@
 # Protocolo NDJSON v1
 
-Contrato exclusivo entre `src/Pi.Tui` e `PiCode`, independente do transporte.
+Contrato exclusivo entre `src/Tui` e `PiCode`, independente do transporte.
 
 - **Framing:** uma mensagem JSON por linha (`\n`), UTF-8, em qualquer transporte.
 - **Transportes:** `--bridge stdio` (stdin/stdout do subprocesso) ou serviço local TCP
@@ -69,8 +69,178 @@ o supervisor pede o encerramento gracioso do serviço (EOF no stdin) e remove o 
 | `session_clear` | `{ clearHistory?, sessionId? }` | Limpa o histórico da sessão indicada e publica `session_snapshot`. |
 | `session_list` | `{}` | Lista os metadados das sessões salvas e responde com `session_list_result`. |
 | `session_delete` | `{ sessionId }` | Exclui permanentemente a sessão salva e responde com `session_delete_result`. |
+| `session_fork` | `{ sessionId, beforeMessageId? }` | Cria nova sessão a partir de uma mensagem anterior (fork). |
+| `session_rename` | `{ sessionId, title }` | Renomeia a sessão (atualiza título). |
+| `session_compact` | `{ sessionId, reason? }` | Inicia compactação do histórico da sessão (`auto` ou `manual`). |
+| `session_revert_stage` | `{ sessionId, messageId, files? }` | Prepara reversão para uma mensagem (staging). |
+| `session_revert_commit` | `{ sessionId }` | Confirma reversão preparada. |
+| `session_revert_clear` | `{ sessionId }` | Descarta reversão preparada. |
+| `shell_execute` | `{ sessionId, command, cwd? }` | Executa comando shell na sessão. |
+| `skill_activate` | `{ sessionId, skillId }` | Ativa uma skill na sessão. |
+| `agent_switch` | `{ sessionId, agentId }` | Troca o agente da sessão. |
+| `model_switch` | `{ sessionId, model: { providerId, id, variant? } }` | Troca o modelo da sessão. |
+| `inbox_cancel` | `{ sessionId, inboxId }` | Cancela item na inbox. |
+| `inbox_steer` | `{ sessionId, inboxId, direction }` | Direciona item na inbox. |
+| `inbox_queue` | `{ sessionId, type, payloadJson }` | Enfileira item na inbox. |
+| `doctor` | `{ sessionId? }` | Executa diagnóstico do sistema. |
+| `session_export` | `{ sessionId, path? }` | Exporta sessão para arquivo. |
+| `session_import` | `{ path, newSessionId? }` | Importa sessão de arquivo. |
+| `config_get` | `{ key, sessionId? }` | Obtém valor de configuração. |
+| `config_set` | `{ key, value, sessionId? }` | Define valor de configuração. |
 
 `session_switch` com um ID ainda não salvo cria uma sessão vazia em memória e publica o snapshot correspondente; nenhuma pasta ou arquivo é criado até o primeiro `prompt_submit`. Turnos e snapshots são isolados por `sessionId`.
+
+### Payloads dos novos comandos (Fases 1-4)
+
+#### `session_fork`
+```json
+{
+  "sessionId": "sessao-original",
+  "beforeMessageId": "msg-123"
+}
+```
+
+#### `session_rename`
+```json
+{
+  "sessionId": "sessao-1",
+  "title": "Novo título da sessão"
+}
+```
+
+#### `session_compact`
+```json
+{
+  "sessionId": "sessao-1",
+  "reason": "manual"
+}
+```
+
+#### `session_revert_stage`
+```json
+{
+  "sessionId": "sessao-1",
+  "messageId": "msg-789",
+  "files": true
+}
+```
+
+#### `session_revert_commit`
+```json
+{
+  "sessionId": "sessao-1"
+}
+```
+
+#### `session_revert_clear`
+```json
+{
+  "sessionId": "sessao-1"
+}
+```
+
+#### `shell_execute`
+```json
+{
+  "sessionId": "sessao-1",
+  "command": "dotnet build",
+  "cwd": "C:/projetos/PiCode"
+}
+```
+
+#### `skill_activate`
+```json
+{
+  "sessionId": "sessao-1",
+  "skillId": "code-review"
+}
+```
+
+#### `agent_switch`
+```json
+{
+  "sessionId": "sessao-1",
+  "agentId": "especialista"
+}
+```
+
+#### `model_switch`
+```json
+{
+  "sessionId": "sessao-1",
+  "model": {
+    "providerId": "ollama",
+    "id": "qwen2.5:7b",
+    "variant": null
+  }
+}
+```
+
+#### `inbox_cancel`
+```json
+{
+  "sessionId": "sessao-1",
+  "inboxId": "inbox-123"
+}
+```
+
+#### `inbox_steer`
+```json
+{
+  "sessionId": "sessao-1",
+  "inboxId": "inbox-123",
+  "direction": "next"
+}
+```
+
+#### `inbox_queue`
+```json
+{
+  "sessionId": "sessao-1",
+  "type": "user_input",
+  "payloadJson": "{\"text\": \"continua a análise\"}"
+}
+```
+
+#### `doctor`
+```json
+{
+  "sessionId": "sessao-1"
+}
+```
+
+#### `session_export`
+```json
+{
+  "sessionId": "sessao-1",
+  "path": "/tmp/sessao-1.json"
+}
+```
+
+#### `session_import`
+```json
+{
+  "path": "/tmp/sessao-1.json",
+  "newSessionId": "sessao-importada"
+}
+```
+
+#### `config_get`
+```json
+{
+  "key": "model.temperature",
+  "sessionId": "sessao-1"
+}
+```
+
+#### `config_set`
+```json
+{
+  "key": "model.temperature",
+  "value": "0.7",
+  "sessionId": "sessao-1"
+}
+```
 
 ## Eventos (Host → TUI)
 
@@ -84,6 +254,28 @@ o supervisor pede o encerramento gracioso do serviço (EOF no stdin) e remove o 
 | `error_event` | `{ code, message }` | Falha de parsing, comando, modelo, sessão ou ferramenta. |
 | `session_list_result` | `{ sessions: SessionMetadata[] }` | Resposta a `session_list`, na ordem do repositório. |
 | `session_delete_result` | `{ sessionId }` | Confirma a exclusão permanente pedida por `session_delete`. |
+| `session_forked` | `{ sessionId, forkedFromSessionId, boundaryType, boundaryMessageId }` | Sessão criada via fork. |
+| `session_renamed` | `{ sessionId, title }` | Sessão renomeada. |
+| `compaction_started` | `{ sessionId, compactionId, reason }` | Compactação iniciada. |
+| `compaction_completed` | `{ sessionId, compactionId, summary, model?, cost?, tokens? }` | Compactação concluída com sucesso. |
+| `compaction_failed` | `{ sessionId, compactionId, error }` | Compactação falhou. |
+| `revert_staged` | `{ sessionId, messageId, files }` | Reversão preparada (staged). |
+| `revert_committed` | `{ sessionId }` | Reversão confirmada. |
+| `revert_cleared` | `{ sessionId }` | Reversão descartada. |
+| `shell_started` | `{ sessionId, shellId, command }` | Shell iniciado. |
+| `shell_output` | `{ sessionId, shellId, stdout, stderr }` | Saída do shell (stdout/stderr). |
+| `shell_ended` | `{ sessionId, shellId, exitCode }` | Shell finalizado. |
+| `skill_activated` | `{ sessionId, skillId, skillName }` | Skill ativada. |
+| `agent_switched` | `{ sessionId, agentId, previousAgentId? }` | Agente trocado. |
+| `model_switched` | `{ sessionId, model, previousModel? }` | Modelo trocado. |
+| `inbox_admitted` | `{ sessionId, inboxId, type }` | Item admitido na inbox. |
+| `inbox_delivered` | `{ sessionId, inboxId }` | Item entregue da inbox. |
+| `inbox_cancelled` | `{ sessionId, inboxId }` | Item cancelado na inbox. |
+| `thought` | `{ sessionId, text }` | Pensamento do agente (streaming de raciocínio). |
+| `doctor_result` | `{ sessionId, report }` | Resultado do diagnóstico. |
+| `session_exported` | `{ sessionId, path }` | Sessão exportada. |
+| `session_imported` | `{ sessionId, importedFrom }` | Sessão importada. |
+| `config_result` | `{ sessionId, key, value? }` | Resultado de config get/set. |
 
 ### `SessionSnapshot`
 
@@ -136,6 +328,200 @@ o supervisor pede o encerramento gracioso do serviço (EOF no stdin) e remove o 
 
 > A lista inclui sessões do layout novo e sessões legadas em `<id>.json`.
 
+### Payloads dos novos eventos (Fases 1-4)
+
+#### `session_forked`
+```json
+{
+  "sessionId": "nova-sessao",
+  "forkedFromSessionId": "sessao-original",
+  "boundaryType": "message",
+  "boundaryMessageId": "msg-123"
+}
+```
+
+#### `session_renamed`
+```json
+{
+  "sessionId": "sessao-1",
+  "title": "Novo título da sessão"
+}
+```
+
+#### `compaction_started`
+```json
+{
+  "sessionId": "sessao-1",
+  "compactionId": "comp-456",
+  "reason": "manual"
+}
+```
+
+#### `compaction_completed`
+```json
+{
+  "sessionId": "sessao-1",
+  "compactionId": "comp-456",
+  "summary": "Resumo da conversa...",
+  "model": { "providerId": "ollama", "id": "qwen2.5:7b", "variant": null },
+  "cost": { "cents": 0 },
+  "tokens": { "prompt": 1000, "completion": 500, "total": 1500 }
+}
+```
+
+#### `compaction_failed`
+```json
+{
+  "sessionId": "sessao-1",
+  "compactionId": "comp-456",
+  "error": "Falha ao chamar modelo de sumarização"
+}
+```
+
+#### `revert_staged`
+```json
+{
+  "sessionId": "sessao-1",
+  "messageId": "msg-789",
+  "files": true
+}
+```
+
+#### `revert_committed`
+```json
+{
+  "sessionId": "sessao-1"
+}
+```
+
+#### `revert_cleared`
+```json
+{
+  "sessionId": "sessao-1"
+}
+```
+
+#### `shell_started`
+```json
+{
+  "sessionId": "sessao-1",
+  "shellId": "shell-abc",
+  "command": "ls -la"
+}
+```
+
+#### `shell_output`
+```json
+{
+  "sessionId": "sessao-1",
+  "shellId": "shell-abc",
+  "stdout": "arquivo1.txt\narquivo2.txt\n",
+  "stderr": ""
+}
+```
+
+#### `shell_ended`
+```json
+{
+  "sessionId": "sessao-1",
+  "shellId": "shell-abc",
+  "exitCode": 0
+}
+```
+
+#### `skill_activated`
+```json
+{
+  "sessionId": "sessao-1",
+  "skillId": "code-review",
+  "skillName": "Code Review"
+}
+```
+
+#### `agent_switched`
+```json
+{
+  "sessionId": "sessao-1",
+  "agentId": "especialista",
+  "previousAgentId": "geral"
+}
+```
+
+#### `model_switched`
+```json
+{
+  "sessionId": "sessao-1",
+  "model": { "providerId": "ollama", "id": "qwen2.5:7b", "variant": null },
+  "previousModel": { "providerId": "ollama", "id": "qwen2.5:3b", "variant": null }
+}
+```
+
+#### `inbox_admitted`
+```json
+{
+  "sessionId": "sessao-1",
+  "inboxId": "inbox-123",
+  "type": "user_input"
+}
+```
+
+#### `inbox_delivered`
+```json
+{
+  "sessionId": "sessao-1",
+  "inboxId": "inbox-123"
+}
+```
+
+#### `inbox_cancelled`
+```json
+{
+  "sessionId": "sessao-1",
+  "inboxId": "inbox-123"
+}
+```
+
+#### `thought`
+```json
+{
+  "sessionId": "sessao-1",
+  "text": "Analisando a estrutura do código..."
+}
+```
+
+#### `doctor_result`
+```json
+{
+  "sessionId": "sessao-1",
+  "report": "Diagnóstico completo: todas as dependências OK."
+}
+```
+
+#### `session_exported`
+```json
+{
+  "sessionId": "sessao-1",
+  "path": "/tmp/sessao-1.json"
+}
+```
+
+#### `session_imported`
+```json
+{
+  "sessionId": "sessao-nova",
+  "importedFrom": "/tmp/sessao-1.json"
+}
+```
+
+#### `config_result`
+```json
+{
+  "sessionId": "sessao-1",
+  "key": "model.temperature",
+  "value": "0.7"
+}
+```
+
 ## Persistência estruturada
 
 A persistência em disco usa dois arquivos por sessão, separados do envelope de protocolo:
@@ -168,3 +554,4 @@ O transcript é tolerante a linha final corrompida (ex.: crash durante escrita).
 3. Deltas posteriores ao cancelamento são ignorados pela TUI; o `final` ainda fecha a bolha e marca `[cancelado]`.
 4. Ferramentas `Write`/`Shell` emitem `tool_request` com `requiresDecision: true`. A TUI responde `Y`/`N`; timeout ou desconexão = negação.
 5. `Ctrl+C` sem turno ativo encerra a TUI, o backend e a árvore de processos com saída `0`.
+

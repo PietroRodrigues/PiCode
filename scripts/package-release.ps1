@@ -64,7 +64,7 @@ if ($LASTEXITCODE -ne 0) {
     throw "dotnet publish falhou com código $LASTEXITCODE"
 }
 
-$tuiSource = Join-Path $Root "src\Pi.Tui"
+$tuiSource = Join-Path $Root "src\Tui"
 Write-Host "Compilando TUI..."
 Push-Location $tuiSource
 try {

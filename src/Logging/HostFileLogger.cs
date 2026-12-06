@@ -1,8 +1,8 @@
 // Logger mínimo em arquivo: mantém o stdout exclusivo para NDJSON.
 using Microsoft.Extensions.Logging;
-using Pi.Contracts.Constants;
+using Contracts.Constants;
 
-namespace Pi.Harness.Logging;
+namespace Harness.Logging;
 
 internal sealed class HostFileLogger(string path, string category, object gate) : ILogger
 {
@@ -23,8 +23,8 @@ internal sealed class HostFileLogger(string path, string category, object gate) 
         }
 
         var line = string.Format(
-            PiConstants.Messages.LogLineTemplate,
-            DateTimeOffset.UtcNow.ToString(PiConstants.Formats.TimestampRoundtrip),
+            Constants.Messages.LogLineTemplate,
+            DateTimeOffset.UtcNow.ToString(Constants.Formats.TimestampRoundtrip),
             logLevel,
             category,
             formatter(state, exception));
@@ -39,3 +39,7 @@ internal sealed class HostFileLogger(string path, string category, object gate) 
         }
     }
 }
+
+
+
+

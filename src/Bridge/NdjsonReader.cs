@@ -1,14 +1,14 @@
 // Leitura assíncrona de stdin com buffer limitado: uma linha NDJSON por mensagem.
 using System.Text;
-using Pi.Contracts.Constants;
+using Contracts.Constants;
 
-namespace Pi.Harness.Bridge;
+namespace Harness.Bridge;
 
 public sealed class NdjsonReader(
     TextReader reader,
-    int maxLineLength = PiConstants.Limits.MaxNdjsonLineLength)
+    int maxLineLength = Constants.Limits.MaxNdjsonLineLength)
 {
-    private readonly char[] _chunk = new char[PiConstants.Limits.NdjsonChunkSize];
+    private readonly char[] _chunk = new char[Constants.Limits.NdjsonChunkSize];
     private readonly StringBuilder _line = new();
     private int _start;
     private int _end;
@@ -36,7 +36,7 @@ public sealed class NdjsonReader(
                 }
             }
 
-            var newline = Array.IndexOf(_chunk, PiConstants.Protocol.LineFeed, _start, _end - _start);
+            var newline = Array.IndexOf(_chunk, Constants.Protocol.LineFeed, _start, _end - _start);
             if (newline >= 0)
             {
                 _line.Append(_chunk, _start, newline - _start);
@@ -54,7 +54,7 @@ public sealed class NdjsonReader(
     // Mede apenas o conteúdo da linha atual, em bytes UTF-8, nos três caminhos de saída.
     private void EnsureWithinLimit()
     {
-        if (_line.Length * PiConstants.Limits.MaxUtf8BytesPerChar <= maxLineLength)
+        if (_line.Length * Constants.Limits.MaxUtf8BytesPerChar <= maxLineLength)
         {
             return;
         }
@@ -62,15 +62,19 @@ public sealed class NdjsonReader(
         if (Encoding.UTF8.GetByteCount(_line.ToString()) > maxLineLength)
         {
             throw new InvalidDataException(string.Format(
-                PiConstants.Messages.NdjsonLineTooLongTemplate,
+                Constants.Messages.NdjsonLineTooLongTemplate,
                 maxLineLength));
         }
     }
 
     private string TakeLine()
     {
-        var value = _line.ToString().TrimEnd(PiConstants.Protocol.CarriageReturn);
+        var value = _line.ToString().TrimEnd(Constants.Protocol.CarriageReturn);
         _line.Clear();
         return value;
     }
 }
+
+
+
+

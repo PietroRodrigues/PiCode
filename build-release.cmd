@@ -12,7 +12,7 @@ set "DIST_DIR=%ROOT%\dist\win-x64"
 set "BACKEND_DIR=%DIST_DIR%\backend"
 set "TUI_DIR=%DIST_DIR%\tui"
 set "RUNTIME_DIR=%DIST_DIR%\runtime"
-set "TUI_SOURCE=%ROOT%\src\Pi.Tui"
+set "TUI_SOURCE=%ROOT%\src\Tui"
 set "VERSION=1.0.0"
 
 echo ============================================================================

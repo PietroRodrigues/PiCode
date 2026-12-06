@@ -113,13 +113,13 @@ try {
 
     if (-not $SkipTests) {
         Write-Host "Executando testes .NET..."
-        & dotnet test (Join-Path $Root 'Pi.sln') --configuration Release
+        & dotnet test (Join-Path $Root 'PiCode.slnx') --configuration Release
         if ($LASTEXITCODE -ne 0) {
             throw "dotnet test falhou com codigo $LASTEXITCODE."
         }
 
         Write-Host "Executando verificacoes da TUI..."
-        Push-Location (Join-Path $Root 'src\Pi.Tui')
+        Push-Location (Join-Path $Root 'src\Tui')
         try {
             & bun install --frozen-lockfile
             if ($LASTEXITCODE -ne 0) {

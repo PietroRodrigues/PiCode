@@ -1,9 +1,9 @@
 // Único produtor de stdout: serializa envelopes e faz flush imediato sob semáforo.
 using System.Text.Json;
-using Pi.Contracts.Protocol;
-using Pi.Core.Abstractions;
+using Contracts.Protocol;
+using Core.Abstractions;
 
-namespace Pi.Harness.Bridge;
+namespace Harness.Bridge;
 
 public sealed class NdjsonWriter(TextWriter writer)
 {
@@ -49,3 +49,7 @@ public sealed class NdjsonEventSink(NdjsonWriter writer) : IEventSink
         CancellationToken cancellationToken = default) =>
         writer.WriteAsync(type, payload, correlationId, cancellationToken);
 }
+
+
+
+

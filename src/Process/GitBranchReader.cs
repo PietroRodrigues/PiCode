@@ -1,8 +1,8 @@
 // Lê o branch atual com timeout e fallback seguro para fora de um repo Git.
 using System.Diagnostics;
-using Pi.Contracts.Constants;
+using Contracts.Constants;
 
-namespace Pi.Harness.Process;
+namespace Harness.Process;
 
 public static class GitBranchReader
 {
@@ -11,8 +11,8 @@ public static class GitBranchReader
         try
         {
             var startInfo = new ProcessStartInfo(
-                PiConstants.ProcessNames.Git,
-                PiConstants.Commands.GitCurrentBranch)
+                Constants.ProcessNames.Git,
+                Constants.Commands.GitCurrentBranch)
             {
                 WorkingDirectory = workspace,
                 RedirectStandardOutput = true,
@@ -24,21 +24,25 @@ public static class GitBranchReader
             using var process = System.Diagnostics.Process.Start(startInfo);
             if (process is null)
             {
-                return PiConstants.Protocol.UnknownBranch;
+                return Constants.Protocol.UnknownBranch;
             }
 
             var output = process.StandardOutput.ReadToEnd().Trim();
-            if (!process.WaitForExit(PiConstants.Timeouts.GitWaitMilliseconds))
+            if (!process.WaitForExit(Constants.Timeouts.GitWaitMilliseconds))
             {
                 process.Kill(entireProcessTree: true);
-                return PiConstants.Protocol.UnknownBranch;
+                return Constants.Protocol.UnknownBranch;
             }
 
-            return output.Length == 0 ? PiConstants.Protocol.UnknownBranch : output;
+            return output.Length == 0 ? Constants.Protocol.UnknownBranch : output;
         }
         catch
         {
-            return PiConstants.Protocol.UnknownBranch;
+            return Constants.Protocol.UnknownBranch;
         }
     }
 }
+
+
+
+

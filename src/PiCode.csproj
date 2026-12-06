@@ -31,8 +31,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="Pi.Contracts\Pi.Contracts.csproj" />
-    <ProjectReference Include="Pi.Core\Pi.Core.csproj" />
-    <ProjectReference Include="Pi.Infrastructure\Pi.Infrastructure.csproj" />
+    <ProjectReference Include="Contracts\Contracts.csproj" />
+    <ProjectReference Include="Core\Core.csproj" />
+    <ProjectReference Include="Infrastructure\Infrastructure.csproj" />
   </ItemGroup>
 </Project>

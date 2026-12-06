@@ -1,19 +1,19 @@
 // Configuração do serviço local NDJSON (loopback). Porta 0 usa porta efêmera;
 // o endpoint em disco registra host, porta e token da instância viva.
-using Pi.Contracts.Constants;
+using Contracts.Constants;
 
-namespace Pi.Harness.Configuration;
+namespace Harness.Configuration;
 
 public sealed class ServiceSettings
 {
-    public string Host { get; set; } = PiConstants.Defaults.ServiceHost;
+    public string Host { get; set; } = Constants.Defaults.ServiceHost;
 
-    public int Port { get; set; } = PiConstants.Defaults.ServicePort;
+    public int Port { get; set; } = Constants.Defaults.ServicePort;
 
     public string EndpointFile { get; set; } = Path.Combine(
-        PiConstants.Paths.HarnessFolderName,
-        PiConstants.Paths.RuntimeFolderName,
-        PiConstants.Paths.ServiceEndpointFileName);
+        Constants.Paths.HarnessFolderName,
+        Constants.Paths.RuntimeFolderName,
+        Constants.Paths.ServiceEndpointFileName);
 
     /// <summary>Workspace resolvido do processo; registrado no endpoint.</summary>
     public string Workspace { get; private set; } = string.Empty;
@@ -26,12 +26,16 @@ public sealed class ServiceSettings
         Workspace = workspace;
         var configured = string.IsNullOrWhiteSpace(EndpointFile)
             ? Path.Combine(
-                PiConstants.Paths.HarnessFolderName,
-                PiConstants.Paths.RuntimeFolderName,
-                PiConstants.Paths.ServiceEndpointFileName)
+                Constants.Paths.HarnessFolderName,
+                Constants.Paths.RuntimeFolderName,
+                Constants.Paths.ServiceEndpointFileName)
             : EndpointFile;
 
         EndpointPath = Path.GetFullPath(
             Path.IsPathRooted(configured) ? configured : Path.Combine(workspace, configured));
     }
 }
+
+
+
+

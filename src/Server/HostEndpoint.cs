@@ -6,9 +6,9 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
-using Pi.Contracts.Constants;
+using Contracts.Constants;
 
-namespace Pi.Harness.Server;
+namespace Harness.Server;
 
 public sealed record HostEndpointInfo(
     int Pid,
@@ -23,15 +23,15 @@ public sealed record HostEndpointInfo(
             Environment.ProcessId,
             host,
             port,
-            Guid.NewGuid().ToString(PiConstants.Formats.GuidN),
+            Guid.NewGuid().ToString(Constants.Formats.GuidN),
             workspace,
-            DateTimeOffset.UtcNow.ToString(PiConstants.Formats.TimestampRoundtrip));
+            DateTimeOffset.UtcNow.ToString(Constants.Formats.TimestampRoundtrip));
 }
 
 /// <summary>Lançada quando já existe outro serviço respondendo pelo endpoint registrado.</summary>
 public sealed class ServiceAlreadyRunningException(HostEndpointInfo endpoint)
     : Exception(string.Format(
-        PiConstants.Messages.ServiceAlreadyRunningTemplate,
+        Constants.Messages.ServiceAlreadyRunningTemplate,
         endpoint.Host,
         endpoint.Port,
         endpoint.Pid))
@@ -54,8 +54,8 @@ public static class HostEndpoint
             Directory.CreateDirectory(directory);
         }
 
-        var temporary = path + PiConstants.Paths.TemporarySuffix +
-                        Guid.NewGuid().ToString(PiConstants.Formats.GuidN);
+        var temporary = path + Constants.Paths.TemporarySuffix +
+                        Guid.NewGuid().ToString(Constants.Formats.GuidN);
 
         try
         {
@@ -82,7 +82,7 @@ public static class HostEndpoint
     /// </summary>
     public static IDisposable? TryAcquireLock(string endpointPath)
     {
-        var lockPath = endpointPath + PiConstants.Paths.ServiceEndpointLockSuffix;
+        var lockPath = endpointPath + Constants.Paths.ServiceEndpointLockSuffix;
         var directory = Path.GetDirectoryName(lockPath);
         if (!string.IsNullOrEmpty(directory))
         {
@@ -173,7 +173,7 @@ public static class HostEndpoint
 
         using var client = new TcpClient();
         using var probe = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        probe.CancelAfter(TimeSpan.FromSeconds(PiConstants.Timeouts.ProbeSeconds));
+        probe.CancelAfter(TimeSpan.FromSeconds(Constants.Timeouts.ProbeSeconds));
 
         try
         {
@@ -219,7 +219,7 @@ public static class HostEndpoint
 
     private static bool IsLoopback(string host)
     {
-        if (string.Equals(host, PiConstants.Defaults.ServiceHostName, StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(host, Constants.Defaults.ServiceHostName, StringComparison.OrdinalIgnoreCase))
         {
             return true;
         }
@@ -227,3 +227,7 @@ public static class HostEndpoint
         return IPAddress.TryParse(host, out var address) && IPAddress.IsLoopback(address);
     }
 }
+
+
+
+

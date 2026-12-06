@@ -1,7 +1,7 @@
 // Carrega o .env mais próximo sem sobrescrever variáveis já definidas no processo.
-using Pi.Contracts.Constants;
+using Contracts.Constants;
 
-namespace Pi.Harness.Configuration;
+namespace Harness.Configuration;
 
 public static class EnvFileLoader
 {
@@ -13,7 +13,7 @@ public static class EnvFileLoader
 
             while (directory is not null)
             {
-                var path = Path.Combine(directory.FullName, PiConstants.Paths.EnvFileName);
+                var path = Path.Combine(directory.FullName, Constants.Paths.EnvFileName);
                 if (File.Exists(path))
                 {
                     Apply(path);
@@ -30,19 +30,19 @@ public static class EnvFileLoader
         foreach (var raw in File.ReadLines(path))
         {
             var line = raw.Trim();
-            if (line.Length == 0 || line.StartsWith(PiConstants.Env.CommentPrefix))
+            if (line.Length == 0 || line.StartsWith(Constants.Env.CommentPrefix))
             {
                 continue;
             }
 
-            var separator = line.IndexOf(PiConstants.Env.AssignmentSeparator);
+            var separator = line.IndexOf(Constants.Env.AssignmentSeparator);
             if (separator <= 0)
             {
                 continue;
             }
 
             var key = line[..separator].Trim();
-            var value = line[(separator + 1)..].Trim().Trim(PiConstants.Env.Quotes);
+            var value = line[(separator + 1)..].Trim().Trim(Constants.Env.Quotes);
 
             // Variáveis já definidas pelo processo têm prioridade sobre o .env.
             if (Environment.GetEnvironmentVariable(key) is null)
@@ -52,3 +52,7 @@ public static class EnvFileLoader
         }
     }
 }
+
+
+
+

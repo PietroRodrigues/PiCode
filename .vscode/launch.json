@@ -29,7 +29,7 @@
       }
     },
     {
-      "name": "Pi.Tui (Attach)",
+      "name": "Tui (Attach)",
       "type": "node",
       "request": "launch",
       "runtimeExecutable": "bun",
@@ -37,17 +37,17 @@
         "run",
         "src/index.ts"
       ],
-      "cwd": "${workspaceFolder}/src/Pi.Tui",
+      "cwd": "${workspaceFolder}/src/Tui",
       "console": "integratedTerminal",
       "stopAtEntry": false,
       "env": {
         "PI_WORKSPACE": "${workspaceFolder}",
-        "PI_HOST_ENDPOINT": ".pi-harness/runtime/host.json",
+        "PI_HOST_ENDPOINT": ".picode/runtime/host.json",
         "PI_DEBUG": "1"
       }
     },
     {
-      "name": "Pi.Full Stack (Serve + Attach)",
+      "name": "Tui Full Stack (Serve + Attach)",
       "type": "node",
       "request": "launch",
       "runtimeExecutable": "bun",
@@ -55,7 +55,7 @@
         "run",
         "src/index.ts"
       ],
-      "cwd": "${workspaceFolder}/src/Pi.Tui",
+      "cwd": "${workspaceFolder}/src/Tui",
       "console": "integratedTerminal",
       "stopAtEntry": false,
       "preLaunchTask": "debug-prep",
@@ -70,7 +70,7 @@
       "name": "PiCode Full Stack",
       "configurations": [
         "PiCode (Serve)",
-        "Pi.Tui (Attach)"
+        "Tui (Attach)"
       ],
       "stopAll": true
     }

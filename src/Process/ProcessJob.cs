@@ -4,7 +4,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 
-namespace Pi.Harness.Process;
+namespace Harness.Process;
 
 using SysProcess = System.Diagnostics.Process;
 
@@ -135,3 +135,7 @@ public sealed class ProcessJob : IDisposable
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool CloseHandle(IntPtr handle);
 }
+
+
+
+

@@ -91,8 +91,14 @@ id_rsa*
 *.mp3
 
 # ============================================================
-# Estado local e documentos de trabalho do Pi-Harness
+# Estado local e documentos de trabalho do PiCode
 # ============================================================
-.pi-harness/
+.picode/
 BACKLOG.md
 docs/BACKLOG.md
+
+# ============================================================
+# Estado de runtime do harness (sessões, endpoint com token, banco local)
+# ============================================================
+.pi-harness/
+sessions.db

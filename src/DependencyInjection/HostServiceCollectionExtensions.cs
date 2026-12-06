@@ -1,18 +1,19 @@
 // Registros do Composition Root agrupados por responsabilidade.
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Pi.Contracts.Constants;
-using Pi.Core.Abstractions;
-using Pi.Core.Engine;
-using Pi.Core.Policies;
-using Pi.Harness.Bridge;
-using Pi.Harness.Configuration;
-using Pi.Harness.Server;
-using Pi.Infrastructure.Llm;
-using Pi.Infrastructure.Persistence;
-using Pi.Infrastructure.Tools;
+using Contracts.Constants;
+using Core.Abstractions;
+using Core.Engine;
+using Core.Policies;
+using Core.Persistence;
+using Harness.Bridge;
+using Harness.Configuration;
+using Harness.Server;
+using Infrastructure.Llm;
+using Infrastructure.Persistence;
+using Infrastructure.Tools;
 
-namespace Pi.Harness.DependencyInjection;
+namespace Harness.DependencyInjection;
 
 public static class HostServiceCollectionExtensions
 {
@@ -29,7 +30,11 @@ public static class HostServiceCollectionExtensions
         services.AddSingleton(configuration.InitialSession);
         services.AddSingleton(configuration.AgentCore);
         services.AddSingleton<ContextBudgetManager>();
-        services.AddSingleton<ISessionRepository, JsonSessionRepository>();
+        services.AddSingleton<JsonSessionRepository>();
+        services.AddSingleton<ISessionRepository>(provider =>
+            new SqliteSessionRepository(provider.GetRequiredService<JsonSessionRepository>()));
+        services.AddSingleton(new PersistenceSettings { Directory = configuration.Sessions.Directory });
+        services.AddSingleton<IMigrationRunner, MigrationRunner>();
         return services;
     }
 
@@ -62,8 +67,8 @@ public static class HostServiceCollectionExtensions
         services.AddSingleton<IAgentTool, ExecuteShellTool>();
 
         var options = new ToolExecutionOptions(
-            PiConstants.Timeouts.DecisionSeconds,
-            Math.Max(PiConstants.Timeouts.MinimumSeconds, configuration.Tools.ShellTimeoutSeconds));
+            Constants.Timeouts.DecisionSeconds,
+            Math.Max(Constants.Timeouts.MinimumSeconds, configuration.Tools.ShellTimeoutSeconds));
         services.AddSingleton(options);
 
         // O container preenche tools, política, eventos e sandbox automaticamente.
@@ -101,3 +106,7 @@ public static class HostServiceCollectionExtensions
         return services;
     }
 }
+
+
+
+

@@ -1,15 +1,15 @@
-// Roteamento tipado dos comandos da TUI para o Pi.Core. O CommandRouter não
+// Roteamento tipado dos comandos da TUI para o Core. O CommandRouter não
 // conhece o transporte; o CommandDispatcher o alimenta a partir do stdin.
 using System.Collections.Concurrent;
 using System.Text.Json;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Pi.Contracts.Constants;
-using Pi.Contracts.Protocol;
-using Pi.Core.Abstractions;
-using Pi.Core.Engine;
+using Cst = Contracts.Constants.Constants;
+using Contracts.Protocol;
+using Core.Abstractions;
+using Core.Engine;
 
-namespace Pi.Harness.Bridge;
+namespace Harness.Bridge;
 
 public sealed class CommandDispatcher(
     NdjsonReader reader,
@@ -42,13 +42,13 @@ public sealed class CommandDispatcher(
                 }
                 catch (InvalidDataException ex)
                 {
-                    logger.LogError(ex, PiConstants.Messages.LogNdjsonLineTooLong);
+                    logger.LogError(ex, Cst.Messages.LogNdjsonLineTooLong);
                     await PublishErrorAsync(string.Empty, ErrorCodes.InvalidMessage, ex.Message);
                     break;
                 }
                 catch (IOException ex)
                 {
-                    logger.LogWarning(ex, PiConstants.Messages.LogBridgeReadFailure);
+                    logger.LogWarning(ex, Cst.Messages.LogBridgeReadFailure);
                     break;
                 }
 
@@ -89,7 +89,7 @@ public sealed class CommandRouter(
     /// <summary>Interrompe o turno ativo e aguarda os turnos pendentes com prazo.</summary>
     public async Task DrainAsync()
     {
-        await agents.InterruptAsync(null, PiConstants.Protocol.ShutdownReason, CancellationToken.None);
+        await agents.InterruptAsync(null, Cst.Protocol.ShutdownReason, CancellationToken.None);
 
         var pending = _running.Values.ToArray();
         if (pending.Length == 0)
@@ -100,11 +100,11 @@ public sealed class CommandRouter(
         try
         {
             await Task.WhenAll(pending).WaitAsync(
-                TimeSpan.FromSeconds(PiConstants.Timeouts.DispatcherShutdownSeconds));
+                TimeSpan.FromSeconds(Cst.Timeouts.DispatcherShutdownSeconds));
         }
         catch (TimeoutException)
         {
-            logger.LogWarning(PiConstants.Messages.LogDispatcherShutdownTimeout);
+            logger.LogWarning(Cst.Messages.LogDispatcherShutdownTimeout);
         }
     }
 
@@ -121,12 +121,12 @@ public sealed class CommandRouter(
             await PublishErrorAsync(
                 string.Empty,
                 ErrorCodes.InvalidMessage,
-                string.Format(PiConstants.Messages.InvalidJsonTemplate, ex.Message));
+                string.Format(Cst.Messages.InvalidJsonTemplate, ex.Message));
             return;
         }
 
         var correlationId = string.IsNullOrWhiteSpace(envelope.CorrelationId)
-            ? Guid.NewGuid().ToString(PiConstants.Formats.GuidN)
+            ? Guid.NewGuid().ToString(Cst.Formats.GuidN)
             : envelope.CorrelationId;
 
         try
@@ -137,7 +137,7 @@ public sealed class CommandRouter(
                 {
                     var command = envelope.Read<PromptSubmit>();
                     var sessionId = string.IsNullOrWhiteSpace(command.SessionId)
-                        ? Guid.NewGuid().ToString(PiConstants.Formats.GuidN)
+                        ? Guid.NewGuid().ToString(Cst.Formats.GuidN)
                         : command.SessionId;
                     _selectedSessionId = sessionId;
                     var agent = await agents.GetAsync(sessionId, cancellationToken);
@@ -216,7 +216,7 @@ public sealed class CommandRouter(
                     await PublishErrorAsync(
                         correlationId,
                         ErrorCodes.UnknownCommand,
-                        string.Format(PiConstants.Messages.UnknownCommandTemplate, envelope.Type));
+                        string.Format(Cst.Messages.UnknownCommandTemplate, envelope.Type));
                     return;
             }
         }
@@ -225,11 +225,11 @@ public sealed class CommandRouter(
             await PublishErrorAsync(
                 correlationId,
                 ErrorCodes.InvalidMessage,
-                string.Format(PiConstants.Messages.InvalidPayloadTemplate, ex.Message));
+                string.Format(Cst.Messages.InvalidPayloadTemplate, ex.Message));
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, PiConstants.Messages.LogDispatchFailure, envelope.Type);
+            logger.LogError(ex, Cst.Messages.LogDispatchFailure, envelope.Type);
             await PublishErrorAsync(correlationId, ErrorCodes.Internal, ex.Message);
         }
     }
@@ -258,8 +258,13 @@ public sealed class CommandRouter(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, PiConstants.Messages.LogSessionListFailure);
+            logger.LogError(ex, Cst.Messages.LogSessionListFailure);
             await PublishErrorAsync(correlationId, ErrorCodes.SessionFailure, ex.Message);
         }
     }
 }
+
+
+
+
+

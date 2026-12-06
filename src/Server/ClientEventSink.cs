@@ -2,11 +2,11 @@
 // quando não há ninguém anexado. O cliente solicita o snapshot inicial com
 // session_switch; o sink não o republica sozinho na conexão.
 using Microsoft.Extensions.Logging;
-using Pi.Contracts.Constants;
-using Pi.Core.Abstractions;
-using Pi.Harness.Bridge;
+using Contracts.Constants;
+using Core.Abstractions;
+using Harness.Bridge;
 
-namespace Pi.Harness.Server;
+namespace Harness.Server;
 
 public sealed class ClientEventSink(ILogger<ClientEventSink> logger) : IEventSink
 {
@@ -65,7 +65,7 @@ public sealed class ClientEventSink(ILogger<ClientEventSink> logger) : IEventSin
             {
                 // O cliente sumiu no meio da escrita: o próximo attach precisa
                 // solicitar o snapshot com session_switch.
-                logger.LogWarning(ex, PiConstants.Messages.LogServiceEventFailure);
+                logger.LogWarning(ex, Constants.Messages.LogServiceEventFailure);
                 _writer = null;
             }
         }
@@ -75,3 +75,7 @@ public sealed class ClientEventSink(ILogger<ClientEventSink> logger) : IEventSin
         }
     }
 }
+
+
+
+

@@ -3,12 +3,12 @@
 using System.Net.Sockets;
 using System.Text;
 using Microsoft.Extensions.Logging;
-using Pi.Contracts.Constants;
-using Pi.Contracts.Protocol;
-using Pi.Core.Engine;
-using Pi.Harness.Bridge;
+using Contracts.Constants;
+using Contracts.Protocol;
+using Core.Engine;
+using Harness.Bridge;
 
-namespace Pi.Harness.Server;
+namespace Harness.Server;
 
 public sealed class ClientConnection : IDisposable
 {
@@ -26,12 +26,12 @@ public sealed class ClientConnection : IDisposable
             _stream,
             new UTF8Encoding(encoderShouldEmitUTF8Identifier: false),
             detectEncodingFromByteOrderMarks: false,
-            bufferSize: PiConstants.Limits.NdjsonChunkSize,
+            bufferSize: Constants.Limits.NdjsonChunkSize,
             leaveOpen: true);
         _writer = new StreamWriter(
             _stream,
             new UTF8Encoding(encoderShouldEmitUTF8Identifier: false),
-            bufferSize: PiConstants.Limits.NdjsonChunkSize,
+            bufferSize: Constants.Limits.NdjsonChunkSize,
             leaveOpen: true)
         {
             AutoFlush = true
@@ -89,7 +89,7 @@ public sealed class ClientSession(
 {
     public async Task RunAsync(ClientConnection connection, CancellationToken cancellationToken)
     {
-        logger.LogInformation(PiConstants.Messages.LogServiceClientConnected);
+        logger.LogInformation(Constants.Messages.LogServiceClientConnected);
 
         try
         {
@@ -109,7 +109,7 @@ public sealed class ClientSession(
                 }
                 catch (InvalidDataException ex)
                 {
-                    logger.LogError(ex, PiConstants.Messages.LogNdjsonLineTooLong);
+                    logger.LogError(ex, Constants.Messages.LogNdjsonLineTooLong);
                     await sink.PublishAsync(
                         EventTypes.ErrorEvent,
                         new ErrorInfo(ErrorCodes.InvalidMessage, ex.Message),
@@ -119,7 +119,7 @@ public sealed class ClientSession(
                 }
                 catch (IOException ex)
                 {
-                    logger.LogWarning(ex, PiConstants.Messages.LogBridgeReadFailure);
+                    logger.LogWarning(ex, Constants.Messages.LogBridgeReadFailure);
                     break;
                 }
                 catch (ObjectDisposedException)
@@ -146,7 +146,11 @@ public sealed class ClientSession(
             // Sem cliente não há como aprovar ferramentas: o turno não pode continuar.
             await router.DrainAsync();
             await sink.DetachAsync(connection.Writer, CancellationToken.None);
-            logger.LogInformation(PiConstants.Messages.LogServiceClientDisconnected);
+            logger.LogInformation(Constants.Messages.LogServiceClientDisconnected);
         }
     }
 }
+
+
+
+

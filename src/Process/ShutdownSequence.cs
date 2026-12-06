@@ -1,6 +1,6 @@
 // Sequência única de encerramento do runtime. Cada etapa roda mesmo se a
 // anterior falhar, para nunca deixar turno, sessão, conexão ou processo preso.
-namespace Pi.Harness.Process;
+namespace Harness.Process;
 
 public sealed class ShutdownSequence(
     params (string Name, Func<Task> Step)[] steps)
@@ -20,3 +20,7 @@ public sealed class ShutdownSequence(
         }
     }
 }
+
+
+
+

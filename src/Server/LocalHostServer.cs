@@ -3,10 +3,10 @@
 using System.Net;
 using System.Net.Sockets;
 using Microsoft.Extensions.Logging;
-using Pi.Contracts.Constants;
-using Pi.Harness.Configuration;
+using Contracts.Constants;
+using Harness.Configuration;
 
-namespace Pi.Harness.Server;
+namespace Harness.Server;
 
 public sealed class LocalHostServer(
     ServiceSettings settings,
@@ -47,7 +47,7 @@ public sealed class LocalHostServer(
                 }
 
                 HostEndpoint.DeleteIfOwned(settings.EndpointPath, existing.Token);
-                logger.LogInformation(PiConstants.Messages.LogServiceStaleEndpoint, settings.EndpointPath);
+                logger.LogInformation(Constants.Messages.LogServiceStaleEndpoint, settings.EndpointPath);
             }
 
             _listener = new TcpListener(address, settings.Port);
@@ -58,7 +58,7 @@ public sealed class LocalHostServer(
             await HostEndpoint.WriteAsync(settings.EndpointPath, _endpoint, cancellationToken);
 
             logger.LogInformation(
-                PiConstants.Messages.LogServiceStarted,
+                Constants.Messages.LogServiceStarted,
                 settings.Host,
                 Port,
                 settings.EndpointPath);
@@ -75,7 +75,7 @@ public sealed class LocalHostServer(
 
     public async Task RunAsync(CancellationToken cancellationToken = default)
     {
-        var listener = _listener ?? throw new InvalidOperationException(PiConstants.Messages.ServiceNotStarted);
+        var listener = _listener ?? throw new InvalidOperationException(Constants.Messages.ServiceNotStarted);
 
         while (!cancellationToken.IsCancellationRequested)
         {
@@ -120,7 +120,7 @@ public sealed class LocalHostServer(
                 }
                 catch (Exception ex)
                 {
-                    logger.LogError(ex, PiConstants.Messages.LogServiceClientFailure);
+                    logger.LogError(ex, Constants.Messages.LogServiceClientFailure);
                 }
                 finally
                 {
@@ -162,7 +162,7 @@ public sealed class LocalHostServer(
             HostEndpoint.DeleteIfOwned(settings.EndpointPath, endpoint.Token);
             _endpoint = null;
 
-            logger.LogInformation(PiConstants.Messages.LogServiceStopped);
+            logger.LogInformation(Constants.Messages.LogServiceStopped);
         }
 
         _lock?.Dispose();
@@ -173,7 +173,7 @@ public sealed class LocalHostServer(
         string endpointPath,
         CancellationToken cancellationToken)
     {
-        var deadline = DateTime.UtcNow.AddSeconds(PiConstants.Timeouts.ProbeSeconds);
+        var deadline = DateTime.UtcNow.AddSeconds(Constants.Timeouts.ProbeSeconds);
 
         while (true)
         {
@@ -183,7 +183,7 @@ public sealed class LocalHostServer(
                 return acquired;
             }
 
-            await Task.Delay(PiConstants.Timeouts.PollMilliseconds, cancellationToken);
+            await Task.Delay(Constants.Timeouts.PollMilliseconds, cancellationToken);
         }
     }
 
@@ -192,10 +192,14 @@ public sealed class LocalHostServer(
         if (!IPAddress.TryParse(host, out var address) || !IPAddress.IsLoopback(address))
         {
             throw new ArgumentException(
-                string.Format(PiConstants.Messages.ServiceHostNotLoopbackTemplate, host),
+                string.Format(Constants.Messages.ServiceHostNotLoopbackTemplate, host),
                 nameof(host));
         }
 
         return address;
     }
 }
+
+
+
+

@@ -1,22 +1,23 @@
-// Ponto único de composição do processo. O mesmo PiRuntime atende os três
-// modos: supervisão da TUI, serviço local (--serve) e ponte stdio.
+// Ponto único de composição do processo. O mesmo PiRuntime atende os quatro
+// modos: supervisão da TUI, serviço local (--serve), ponte stdio e migração (--migrate).
 using System.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Pi.Contracts.Constants;
-using Pi.Core.Abstractions;
-using Pi.Core.Engine;
-using Pi.Harness.Bridge;
-using Pi.Harness.Configuration;
-using Pi.Harness.DependencyInjection;
-using Pi.Harness.Server;
-using Pi.Infrastructure.Diagnostics;
-using Pi.Infrastructure.Llm;
+using Contracts.Constants;
+using Core.Abstractions;
+using Core.Engine;
+using Core.Persistence;
+using Harness.Bridge;
+using Harness.Configuration;
+using Harness.DependencyInjection;
+using Harness.Server;
+using Infrastructure.Diagnostics;
+using Infrastructure.Llm;
 
-using static Pi.Contracts.Constants.PiConstants.Messages;
+using static Contracts.Constants.Constants.Messages;
 
-namespace Pi.Harness.Process;
+namespace Harness.Process;
 
 public sealed class PiRuntime(CliArguments cli)
 {
@@ -27,7 +28,46 @@ public sealed class PiRuntime(CliArguments cli)
             return await new TuiProcessSupervisor().RunAsync(cancellationToken);
         }
 
+        if (cli.Mode == CliMode.Migrate)
+        {
+            return await RunMigrationsAsync(cancellationToken);
+        }
+
         return await RunHostAsync(cancellationToken);
+    }
+
+    private async Task<int> RunMigrationsAsync(CancellationToken cancellationToken)
+    {
+        var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
+        {
+            Args = cli.HostArgs,
+            ContentRootPath = AppContext.BaseDirectory
+        });
+
+        var configuration = HostConfigurationLoader.Load(builder.Configuration);
+        configuration.ConfigureLogging(builder.Logging);
+        builder.Logging.AddConsole();
+
+        builder.Services
+            .AddPiHostCore(configuration);
+
+        using var host = builder.Build();
+
+        var logger = host.Services.GetRequiredService<ILoggerFactory>().CreateLogger<PiRuntime>();
+        logger.LogInformation(Constants.Messages.LogMigrationsRunning);
+
+        try
+        {
+            var runner = host.Services.GetRequiredService<IMigrationRunner>();
+            await runner.RunAsync(cancellationToken);
+            logger.LogInformation(Constants.Messages.LogMigrationsCompleted);
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, Constants.Messages.LogMigrationsFailed);
+            return 1;
+        }
     }
 
     private async Task<int> RunHostAsync(CancellationToken cancellationToken)
@@ -92,7 +132,7 @@ public sealed class PiRuntime(CliArguments cli)
                 catch (ServiceAlreadyRunningException ex)
                 {
                     await Console.Error.WriteLineAsync(
-                        $"{PiConstants.Protocol.HostLogPrefix}{ex.Message}");
+                        $"{Constants.Protocol.HostLogPrefix}{ex.Message}");
                     return 0;
                 }
 
@@ -106,8 +146,8 @@ public sealed class PiRuntime(CliArguments cli)
                         configuration.Service.EndpointPath));
 
                 await Console.Error.WriteLineAsync(string.Format(
-                    PiConstants.Messages.ServiceStartedTemplate,
-                    PiConstants.Protocol.HostLogPrefix,
+                    Constants.Messages.ServiceStartedTemplate,
+                    Constants.Protocol.HostLogPrefix,
                     configuration.Service.Host,
                     server.Port,
                     configuration.Service.EndpointPath));
@@ -125,8 +165,8 @@ public sealed class PiRuntime(CliArguments cli)
             // Quando iniciado pelo supervisor, o serviço acompanha a vida do
             // launcher: EOF no stdin redirecionado pede o encerramento gracioso.
             if (server is not null &&
-                Environment.GetEnvironmentVariable(PiConstants.Env.PiServiceStdinShutdown) ==
-                PiConstants.Protocol.TrueValue)
+                Environment.GetEnvironmentVariable(Constants.Env.PiServiceStdinShutdown) ==
+                Constants.Protocol.TrueValue)
             {
                 logger.LogInformation(
                     LogStartupStep,
@@ -204,8 +244,8 @@ public sealed class PiRuntime(CliArguments cli)
 
             await shutdown.RunAsync((step, ex) =>
                 Console.Error.WriteLine(string.Format(
-                    PiConstants.Messages.ShutdownStepFailedTemplate,
-                    PiConstants.Protocol.HostLogPrefix,
+                    Constants.Messages.ShutdownStepFailedTemplate,
+                    Constants.Protocol.HostLogPrefix,
                     step,
                     ex.Message)));
 
@@ -228,7 +268,7 @@ public sealed class PiRuntime(CliArguments cli)
         }
 
         DiagnosticsPaths.Reset(configuration.LogPath);
-        DiagnosticsPaths.Reset(DiagnosticsPaths.File(PiConstants.Paths.OllamaLogFileName));
+        DiagnosticsPaths.Reset(DiagnosticsPaths.File(Constants.Paths.OllamaLogFileName));
     }
 
     private static async Task<bool> IsServiceLiveAsync(
@@ -266,33 +306,33 @@ public sealed class PiRuntime(CliArguments cli)
 
         logger.LogInformation(
             LogStartupEnvironment,
-            Display(PiConstants.Env.OllamaHost),
-            Display(PiConstants.Env.OllamaModels),
-            Display(PiConstants.Env.OllamaBaseUrl),
-            Display(PiConstants.Env.OllamaExecutable),
-            Display(PiConstants.Env.PiModel),
-            Display(PiConstants.Env.PiHostEndpoint),
-            Display(PiConstants.Env.PiServiceStdinShutdown),
-            Display(PiConstants.Env.PiDebug));
+            Display(Constants.Env.OllamaHost),
+            Display(Constants.Env.OllamaModels),
+            Display(Constants.Env.OllamaBaseUrl),
+            Display(Constants.Env.OllamaExecutable),
+            Display(Constants.Env.PiModel),
+            Display(Constants.Env.PiHostEndpoint),
+            Display(Constants.Env.PiServiceStdinShutdown),
+            Display(Constants.Env.PiDebug));
     }
 
     private static string Display(string name)
     {
         var value = Environment.GetEnvironmentVariable(name);
         return string.IsNullOrWhiteSpace(value)
-            ? PiConstants.Protocol.NotSetValue
+            ? Constants.Protocol.NotSetValue
             : value;
     }
 
     private static string ExecutableLabel(string? configured) =>
         string.IsNullOrWhiteSpace(configured)
-            ? PiConstants.ProcessNames.Ollama
+            ? Constants.ProcessNames.Ollama
             : configured.Trim();
 
     // EOF no stdin redirecionado pelo supervisor encerra o serviço sem endpoint preso.
     private static async Task MonitorStdinShutdownAsync(IHostApplicationLifetime lifetime)
     {
-        var buffer = new byte[PiConstants.Limits.NdjsonChunkSize];
+        var buffer = new byte[Constants.Limits.NdjsonChunkSize];
 
         try
         {
@@ -310,3 +350,7 @@ public sealed class PiRuntime(CliArguments cli)
         lifetime.StopApplication();
     }
 }
+
+
+
+

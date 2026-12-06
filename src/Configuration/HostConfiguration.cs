@@ -1,12 +1,12 @@
 // Configuração já resolvida do host: evita reler env/variáveis espalhadas pelo Program.
 using Microsoft.Extensions.Logging;
-using Pi.Contracts.Models;
-using Pi.Core.Engine;
-using Pi.Core.Policies;
-using Pi.Harness.Logging;
-using Pi.Infrastructure.Options;
+using Contracts.Models;
+using Core.Engine;
+using Core.Policies;
+using Harness.Logging;
+using Infrastructure.Options;
 
-namespace Pi.Harness.Configuration;
+namespace Harness.Configuration;
 
 public sealed record HostConfiguration(
     OllamaSettings Ollama,
@@ -32,3 +32,7 @@ public sealed record HostConfiguration(
         logging.AddProvider(new HostFileLoggerProvider(LogPath));
     }
 }
+
+
+
+

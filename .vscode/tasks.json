@@ -2,12 +2,27 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "stop-debug-processes",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\stop-debug-processes.ps1",
+        "-WorkspaceRoot",
+        "${workspaceFolder}"
+      ],
+      "problemMatcher": []
+    },
+    {
       "label": "build-debug",
       "type": "process",
       "command": "dotnet",
       "args": [
         "build",
-        "${workspaceFolder}/Pi.sln",
+        "${workspaceFolder}/PiCode.slnx",
         "--configuration",
         "Debug"
       ],
@@ -28,7 +43,7 @@
       "command": "dotnet",
       "args": [
         "test",
-        "${workspaceFolder}/Pi.sln",
+        "${workspaceFolder}/PiCode.slnx",
         "--configuration",
         "Debug"
       ],
@@ -44,7 +59,7 @@
         "--frozen-lockfile"
       ],
       "options": {
-        "cwd": "${workspaceFolder}/src/Pi.Tui"
+        "cwd": "${workspaceFolder}/src/Tui"
       },
       "presentation": {
         "reveal": "silent",
@@ -55,7 +70,7 @@
     },
     {
       "label": "debug-prep",
-      "dependsOn": ["build-debug", "tui-install"],
+      "dependsOn": ["stop-debug-processes", "build-debug", "tui-install"],
       "dependsOrder": "sequence",
       "problemMatcher": []
     }

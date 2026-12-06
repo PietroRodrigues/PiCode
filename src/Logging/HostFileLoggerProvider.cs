@@ -1,7 +1,7 @@
 // Provider que direciona todos os logs do host para um arquivo em artifacts/debug.
 using Microsoft.Extensions.Logging;
 
-namespace Pi.Harness.Logging;
+namespace Harness.Logging;
 
 internal sealed class HostFileLoggerProvider(string path) : ILoggerProvider
 {
@@ -13,3 +13,7 @@ internal sealed class HostFileLoggerProvider(string path) : ILoggerProvider
     {
     }
 }
+
+
+
+

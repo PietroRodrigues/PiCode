@@ -24,13 +24,13 @@ jobs:
           dotnet-version: 10.0.400
 
       - name: Restore
-        run: dotnet restore Pi.sln
+        run: dotnet restore PiCode.slnx
 
       - name: Build
-        run: dotnet build Pi.sln --no-restore --configuration Release
+        run: dotnet build PiCode.slnx --no-restore --configuration Release
 
       - name: Test
-        run: dotnet test Pi.sln --no-build --configuration Release --collect:"XPlat Code Coverage"
+        run: dotnet test PiCode.slnx --no-build --configuration Release --collect:"XPlat Code Coverage"
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -39,23 +39,23 @@ jobs:
 
       - name: Install TUI dependencies
         run: bun install --frozen-lockfile
-        working-directory: src/Pi.Tui
+        working-directory: src/Tui
 
       - name: Check TUI architecture
         run: bun run check:arch
-        working-directory: src/Pi.Tui
+        working-directory: src/Tui
 
       - name: Typecheck TUI
         run: bun run typecheck
-        working-directory: src/Pi.Tui
+        working-directory: src/Tui
 
       - name: Test TUI
         run: bun run test
-        working-directory: src/Pi.Tui
+        working-directory: src/Tui
 
       - name: Build TUI
         run: bun run build
-        working-directory: src/Pi.Tui
+        working-directory: src/Tui
 
       - name: Smoke test service mode
         shell: pwsh
@@ -66,7 +66,7 @@ jobs:
           # O smoke test valida apenas o serviço local; não precisa subir o Ollama.
           $env:OLLAMA_AUTO_START = '0'
 
-          $endpointPath = Join-Path $PWD '.pi-harness/runtime/host.json'
+          $endpointPath = Join-Path $PWD '.picode/runtime/host.json'
           $backend = Join-Path $PWD 'artifacts/bin/PiCode/release/PiCode.exe'
           if (-not (Test-Path -LiteralPath $backend)) {
             throw "Backend não encontrado em $backend. O build Release não gerou o executável esperado."

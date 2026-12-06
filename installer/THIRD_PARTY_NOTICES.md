@@ -31,3 +31,4 @@ As licenças específicas de cada pacote estão disponíveis nos arquivos de lic
 ## Ollama
 
 O Ollama **não** é redistribuído neste instalador. Ele deve ser instalado separadamente pelo usuário: https://ollama.com/download
+

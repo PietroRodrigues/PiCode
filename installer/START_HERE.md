@@ -77,3 +77,4 @@ Se você ver uma tela com texto de erro (stack trace) em vez do título **Pi —
 | `PiCode-Attach.cmd` | Inicia só a TUI conectando a um serviço já rodando (lê `PI_HOST_ENDPOINT`). |
 
 Para desinstalar o instalador, use **Adicionar ou remover programas** no Windows. No zip portátil, basta apagar a pasta extraída. Os logs gerados em `artifacts/` são removidos junto.
+
